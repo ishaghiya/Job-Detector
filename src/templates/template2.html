@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Georgia, serif;
+            font-size: 12px;
+            color: #222;
+            padding: 30px;
+        }
+
+        .name {
+            font-size: 26px;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #222;
+            padding-bottom: 8px;
+            margin-bottom: 5px;
+        }
+
+        .contact {
+            text-align: center;
+            font-size: 10px;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #999;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            padding-bottom: 2px;
+        }
+
+        .content {
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .score {
+            margin-top: 15px;
+            font-size: 11px;
+            color: #555;
+            border-top: 1px solid #ccc;
+            padding-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="name">{{ name }}</div>
+    <div class="contact">{{ email }} | {{ phone }} | {{ location }}</div>
+
+    <div class="section-title">Summary</div>
+    <div class="content">{{ summary }}</div>
+
+    <div class="section-title">Skills</div>
+    <div class="content">{{ skills }}</div>
+
+    <div class="section-title">Experience</div>
+    <div class="content">{{ experience }}</div>
+
+    <div class="section-title">Achievements</div>
+    <div class="content">{{ achievements }}</div>
+
+    <div class="section-title">Education</div>
+    <div class="content">{{ education }}</div>
+
+    <div class="score">
+        ATS Match Score: {{ match_score }}% | Missing: {{ missing_skills }}
+    </div>
+
+</body>
+
+</html>
