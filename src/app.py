@@ -1,198 +1,205 @@
-import streamlit as st
-import pdfplumber
-import pandas as pd
 import os
+import re
+from flask import Flask, request, jsonify, send_file, send_from_directory
+from flask_cors import CORS
+import pdfplumber
 from dotenv import load_dotenv
-
-load_dotenv()
 
 from resume_generator import generate_ats_resume
 from pdf_generator import generate_pdf
 
-# -------------------------------
-# PAGE CONFIG
-# -------------------------------
-st.set_page_config(
-    page_title="ATS Resume Generator",
-    page_icon="✨",
-    layout="centered"
-)
+load_dotenv()
 
-# -------------------------------
-# TITLE
-# -------------------------------
-st.title("✨ AI ATS Resume Generator")
-st.markdown("Upload your resume and job description — AI will generate a perfect ATS resume!")
-st.markdown("---")
+app = Flask(__name__, static_folder='static')
+CORS(app)
 
-# -------------------------------
-# HELPER: Extract PDF Text
-# -------------------------------
+# Ensure static folder exists
+os.makedirs(os.path.join(app.root_path, 'static'), exist_ok=True)
+
+
+# ==============================================================
+# FIX 3: ASCII SANITIZER — last-line defense before PDF generation
+# ==============================================================
+def sanitize(text):
+    """
+    Strip all non-ASCII characters from a string.
+    Applied to resume_text right before generate_pdf() as a final
+    safety net in case any unicode slipped through resume_generator.
+    """
+    if not text:
+        return ""
+    return re.sub(r'[^\x00-\x7F]+', ' ', text)
+
+
+# ==============================================================
+# PDF TEXT EXTRACTION — robust with word-level fallback
+# ==============================================================
 def extract_pdf_text(uploaded_file):
+    """
+    Robust PDF text extraction.
+    1. Try page.extract_text() per page
+    2. Fall back to page.extract_words() if extraction returns empty
+    3. Return "" if total text < 50 chars (indicates scanned/image PDF)
+    """
     text = ""
-    with pdfplumber.open(uploaded_file) as pdf:
-        for page in pdf.pages:
-            if page.extract_text():
-                text += page.extract_text()
-    return text.strip()
 
-# -------------------------------
-# STEP 1: USER DETAILS
-# -------------------------------
-st.subheader("👤 Step 1: Your Details")
+    try:
+        with pdfplumber.open(uploaded_file) as pdf:
+            for page in pdf.pages:
+                page_text = page.extract_text()
+                if page_text and page_text.strip():
+                    text += page_text + "\n"
+                else:
+                    words = page.extract_words()
+                    if words:
+                        text += " ".join([w['text'] for w in words]) + "\n"
 
-col1, col2 = st.columns(2)
+    except Exception as e:
+        print(f"[PDF Extraction Error] {e}")
+        return ""
 
-with col1:
-    candidate_name = st.text_input("Full Name", "Your Name")
-    email = st.text_input("Email", "your@email.com")
+    text = text.strip()
 
-with col2:
-    phone = st.text_input("Phone", "+91 9876543210")
-    location = st.text_input("Location", "City, India")
+    if len(text) < 50:
+        return ""
 
-st.markdown("---")
+    return text
 
-# -------------------------------
-# STEP 2: UPLOAD RESUME PDF
-# -------------------------------
-st.subheader("📄 Step 2: Upload Your Current Resume")
 
-resume_file = st.file_uploader(
-    "Upload your basic resume (PDF)",
-    type="pdf",
-    key="resume"
-)
+# ==============================================================
+# ROUTES — Serve static frontend files
+# ==============================================================
+@app.route("/")
+def index():
+    return app.send_static_file('index.html')
 
-if resume_file:
-    st.success("✅ Resume uploaded!")
 
-st.markdown("---")
+@app.route("/<path:path>")
+def serve_static(path):
+    return send_from_directory('static', path)
 
-# -------------------------------
-# STEP 3: UPLOAD JOB DESCRIPTION PDF
-# -------------------------------
-st.subheader("💼 Step 3: Upload Job Description")
 
-job_file = st.file_uploader(
-    "Upload the job description (PDF)",
-    type="pdf",
-    key="job"
-)
+# ==============================================================
+# API — Generate ATS Resume + PDF
+# ==============================================================
+@app.route("/api/generate", methods=['POST'])
+def handle_generate():
+    """
+    POST multipart/form-data:
+      name, email, phone, location  (strings)
+      resume_file                   (required PDF)
+      job_file                      (optional PDF)
+      job_text                      (optional pasted text fallback)
+      template_num                  (int, default 1)
 
-if job_file:
-    st.success("✅ Job description uploaded!")
+    Returns JSON:
+      { resume_text, match_score, matched_skills, missing_skills, pdf_url }
+    """
+    try:
+        # ── Form fields ──────────────────────────────────────
+        name         = request.form.get('name', '').strip() or 'Candidate'
+        email        = request.form.get('email', '').strip()
+        phone        = request.form.get('phone', '').strip()
+        location     = request.form.get('location', '').strip()
+        template_num = int(request.form.get('template_num', 1))
 
-st.markdown("---")
+        # ── Resume PDF (required) ────────────────────────────
+        if 'resume_file' not in request.files or request.files['resume_file'].filename == '':
+            return jsonify({
+                "error": "Resume PDF is required. Please upload your current resume."
+            }), 400
 
-# -------------------------------
-# STEP 4: CHOOSE TEMPLATE
-# -------------------------------
-st.subheader("🎨 Step 4: Choose Resume Template")
+        resume_text = extract_pdf_text(request.files['resume_file'])
 
-template_num = st.radio(
-    "Select Template",
-    [1, 2, 3],
-    format_func=lambda x: "🔵 Modern Blue" if x == 1 else ("📄 Classic Clean" if x == 2 else "🎓 ATS Professional (IIM/Consulting)")
-)
-
-st.markdown("---")
-
-# -------------------------------
-# GENERATE BUTTON
-# -------------------------------
-if st.button("✨ Generate My ATS Resume", use_container_width=True):
-
-    # Validation
-    if not resume_file:
-        st.error("❌ Please upload your resume PDF!")
-
-    elif not job_file:
-        st.error("❌ Please upload the job description PDF!")
-
-    elif not candidate_name:
-        st.error("❌ Please enter your name!")
-
-    else:
-        with st.spinner("🤖 AI is reading your resume and job description..."):
-
-            # Extract text from both PDFs
-            resume_text = extract_pdf_text(resume_file)
-            job_text = extract_pdf_text(job_file)
-
-        if not resume_text:
-            st.error("❌ Could not read resume PDF. Make sure it has text (not scanned image).")
-
-        elif not job_text:
-            st.error("❌ Could not read job description PDF. Make sure it has text.")
-
-        else:
-            with st.spinner("✨ AI is generating your ATS resume..."):
-
-                # Generate AI Resume
-                result = generate_ats_resume(
-                    resume_text,
-                    job_text,
-                    candidate_name
+        if not resume_text or len(resume_text) < 50:
+            return jsonify({
+                "error": (
+                    "Could not extract text from the resume PDF. "
+                    "Make sure your PDF has selectable text, not a scanned image."
                 )
+            }), 400
 
-                # Generate PDF
-                output_path = os.path.join(
-                    os.path.dirname(__file__),
-                    "generated_resume.pdf"
+        # ── Job Description: PDF first, then pasted text ─────
+        job_text = ""
+
+        if 'job_file' in request.files and request.files['job_file'].filename != '':
+            job_text = extract_pdf_text(request.files['job_file'])
+            if not job_text:
+                print("[Warning] JD PDF unreadable — falling back to pasted text.")
+
+        if not job_text:
+            job_text = request.form.get('job_text', '').strip()
+
+        if not job_text or len(job_text) < 50:
+            return jsonify({
+                "error": (
+                    "Could not read the job description. "
+                    "Please paste the job description text directly in the text box."
                 )
+            }), 400
 
-                generate_pdf(
-                    resume_text=result["resume_text"],
-                    candidate_name=candidate_name,
-                    email=email,
-                    phone=phone,
-                    location=location,
-                    match_score=result["match_score"],
-                    missing_skills=result["missing_skills"],
-                    template_num=template_num,
-                    output_path=output_path
-                )
+        # ── AI Resume Generation ─────────────────────────────
+        result = generate_ats_resume(
+            resume_text,
+            job_text,
+            candidate_name=name,
+            use_ai=True
+        )
 
-            # -------------------------------
-            # SUCCESS
-            # -------------------------------
-            st.success("🎉 Your ATS Resume is Ready!")
-            st.markdown("---")
+        # ── FIX 3: Sanitize resume text before PDF generation ──
+        # Triple-layer safety: resume_generator cleaned it, now sanitize again
+        clean_resume_text = sanitize(result.get("resume_text", ""))
 
-            # ATS Stats
-            st.subheader("📊 ATS Analysis")
+        # ── PDF Generation ───────────────────────────────────
+        output_pdf_path = os.path.join(app.root_path, "generated_resume.pdf")
 
-            col1, col2, col3 = st.columns(3)
-            col1.metric("🎯 Match Score", f"{result['match_score']}%")
-            col2.metric("✅ Matched Skills", len(result["matched_skills"]))
-            col3.metric("❌ Missing Skills", len(result["missing_skills"]))
+        generate_pdf(
+            resume_text=clean_resume_text,
+            candidate_name=name,
+            email=email,
+            phone=phone,
+            location=location,
+            match_score=result.get("match_score", 0),
+            missing_skills=result.get("missing_skills", []),
+            template_num=template_num,
+            output_path=output_pdf_path
+        )
 
-            if result["missing_skills"]:
-                st.warning(f"⚠️ Skills to add: {', '.join(result['missing_skills'])}")
-            else:
-                st.success("🎉 Perfect match — no missing skills!")
+        return jsonify({
+            "resume_text":    clean_resume_text,
+            "match_score":    result.get("match_score", 0),
+            "matched_skills": result.get("matched_skills", []),
+            "missing_skills": result.get("missing_skills", []),
+            "pdf_url":        "/api/download-pdf"
+        })
 
-            st.markdown("---")
+    except Exception as e:
+        print(f"[Server Error] {e}")
+        return jsonify({"error": f"Internal server error: {str(e)}"}), 500
 
-            # Resume Preview
-            st.subheader("📄 Resume Preview")
-            st.text_area(
-                "Generated Resume",
-                result["resume_text"],
-                height=400
+
+# ==============================================================
+# API — Download Generated PDF
+# ==============================================================
+@app.route("/api/download-pdf", methods=['GET'])
+def download_pdf():
+    """Return the most recently generated PDF as a download."""
+    try:
+        pdf_path = os.path.join(app.root_path, "generated_resume.pdf")
+        if os.path.exists(pdf_path):
+            return send_file(
+                pdf_path,
+                as_attachment=True,
+                download_name="ATS_Optimized_Resume.pdf"
             )
+        return jsonify({"error": "No PDF found. Please generate a resume first."}), 404
 
-            st.markdown("---")
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
-            # Download Button
-            st.subheader("⬇️ Download Your Resume")
 
-            with open(output_path, "rb") as pdf_file:
-                st.download_button(
-                    label="📥 Download PDF Resume",
-                    data=pdf_file,
-                    file_name=f"{candidate_name.replace(' ','_')}_ATS_Resume.pdf",
-                    mime="application/pdf",
-                    use_container_width=True
-                )
+# ==============================================================
+# ENTRY POINT
+# ==============================================================
+if __name__ == "__main__":
+    app.run(debug=True, host='0.0.0.0', port=5000)

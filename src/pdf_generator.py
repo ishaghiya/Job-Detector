@@ -1,14 +1,68 @@
 from jinja2 import Environment, FileSystemLoader
 from xhtml2pdf import pisa
 import os
+import re
 
-# Path to templates folder
+
+# ---------------------------------------------------------
+# FIX 2: UNICODE / EMOJI CLEANING UTILITY
+# ---------------------------------------------------------
+def clean_text(text):
+    """
+    Strip all non-ASCII and problematic unicode characters before
+    passing content to xhtml2pdf. This prevents charmap encoding errors.
+
+    Strategy:
+      1. Replace known special chars with meaningful ASCII equivalents
+      2. Strip ALL remaining non-ASCII with regex
+      3. Collapse extra whitespace
+    """
+    if not text:
+        return ""
+
+    # Replace specific chars with ASCII equivalents first
+    replacements = {
+        '\u2705': '',    # white check mark ✅
+        '\u274C': '',    # cross mark ❌
+        '\u2713': '',    # check mark
+        '\u2714': '',    # heavy check mark
+        '\u2019': "'",   # right single quotation mark
+        '\u2018': "'",   # left single quotation mark
+        '\u201C': '"',   # left double quotation mark
+        '\u201D': '"',   # right double quotation mark
+        '\u2013': '-',   # en dash
+        '\u2014': '-',   # em dash
+        '\u2022': '-',   # bullet •
+        '\u25cf': '-',   # black circle
+        '\u2023': '-',   # triangular bullet
+        '\u25a0': '-',   # black square
+        '\u00b7': '-',   # middle dot
+    }
+    for char, replacement in replacements.items():
+        text = text.replace(char, replacement)
+
+    # Strip ALL remaining non-ASCII characters
+    text = re.sub(r'[^\x00-\x7F]+', ' ', text)
+
+    # Collapse multiple spaces into one
+    text = re.sub(r' {2,}', ' ', text)
+
+    return text.strip()
+
+
+# ---------------------------------------------------------
+# TEMPLATE DIRECTORY
+# ---------------------------------------------------------
 TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "templates")
 
 
+# ---------------------------------------------------------
+# SECTION PARSER
+# ---------------------------------------------------------
 def parse_resume_sections(resume_text):
     """
-    Splits AI generated resume text into sections
+    Splits AI-generated resume text into named sections
+    based on well-known header keywords.
     """
     sections = {
         "summary": "",
@@ -51,6 +105,9 @@ def parse_resume_sections(resume_text):
     return sections
 
 
+# ---------------------------------------------------------
+# MAIN PDF GENERATION FUNCTION
+# ---------------------------------------------------------
 def generate_pdf(
     resume_text,
     candidate_name,
@@ -63,10 +120,22 @@ def generate_pdf(
     output_path="generated_resume.pdf"
 ):
     """
-    Main function:
-    Takes resume text → fills HTML template → saves as PDF
-    """
+    Takes resume text, fills an HTML template, and saves as PDF.
 
+    Args:
+        resume_text    : AI-generated resume text (plain text, sections labeled)
+        candidate_name : Full name of the candidate
+        email          : Email address
+        phone          : Phone number
+        location       : City/location
+        match_score    : ATS match percentage (int)
+        missing_skills : List of skills not found in resume
+        template_num   : 1, 2, or 3
+        output_path    : Absolute path to save the generated PDF
+
+    Returns:
+        str: output_path of the saved PDF
+    """
     # Parse sections from AI text
     sections = parse_resume_sections(resume_text)
 
@@ -80,26 +149,27 @@ def generate_pdf(
     template_file = f"template{template_num}.html"
     template = env.get_template(template_file)
 
-    # Fill template with data
+    # FIX 2: Clean ALL text through clean_text() before passing to template
+    # This is the critical safety net that prevents xhtml2pdf charmap errors
     html_content = template.render(
-        name=candidate_name,
-        email=email,
-        phone=phone,
-        location=location,
-        summary=sections["summary"],
-        skills=sections["skills"],
-        experience=sections["experience"],
-        achievements=sections["achievements"],
-        education=sections["education"],
-        languages=sections["languages"],
-        additional=sections["additional"],
+        name=clean_text(candidate_name),
+        email=clean_text(email),
+        phone=clean_text(phone),
+        location=clean_text(location),
+        summary=clean_text(sections["summary"]),
+        skills=clean_text(sections["skills"]),
+        experience=clean_text(sections["experience"]),
+        achievements=clean_text(sections["achievements"]),
+        education=clean_text(sections["education"]),
+        languages=clean_text(sections.get("languages", "")),
+        additional=clean_text(sections.get("additional", "")),
         match_score=match_score,
-        missing_skills=missing_text
+        missing_skills=clean_text(missing_text)
     )
 
-    # Convert HTML → PDF
+    # Convert HTML to PDF
     with open(output_path, "wb") as pdf_file:
         pisa.CreatePDF(html_content, dest=pdf_file)
 
-    print(f"✅ PDF saved: {output_path}")
+    print(f"PDF saved: {output_path}")
     return output_path

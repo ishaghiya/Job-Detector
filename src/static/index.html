@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeAI - ATS Resume Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">Resume<span>AI</span></div>
+        <div class="nav-tagline">Land your dream job</div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- Progress Bar -->
+        <div class="progress-container" id="progress-container">
+            <div class="progress-step active" data-step="1">1</div>
+            <div class="progress-step" data-step="2">2</div>
+            <div class="progress-step" data-step="3">3</div>
+            <div class="progress-step" data-step="4">4</div>
+        </div>
+
+        <form id="app-form">
+            
+            <!-- STEP 1: Details -->
+            <div class="wizard-card active" id="step-1">
+                <div class="card-header">
+                    <h2>Tell us about yourself</h2>
+                    <p>Basic details to feature on your resume.</p>
+                </div>
+                
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" required placeholder="e.g. Jane Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" required placeholder="e.g. jane@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" required placeholder="e.g. +1 234 567 890">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location" required placeholder="e.g. New York, NY">
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-primary" onclick="nextStep(1)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Resume Upload -->
+            <div class="wizard-card" id="step-2">
+                <div class="card-header">
+                    <h2>Upload your current resume</h2>
+                    <p>We'll extract the facts and supercharge them.</p>
+                </div>
+
+                <div class="drop-zone" id="resume-drop" onclick="document.getElementById('resume_file').click()">
+                    <div class="drop-zone-icon">📄</div>
+                    <h3>Drag your resume here</h3>
+                    <p>or click to browse files (PDF only)</p>
+                    <input type="file" id="resume_file" accept=".pdf" hidden onchange="handleFileSelect('resume')">
+                    <div class="file-info" id="resume-info" style="display: none;"></div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-outline" onclick="prevStep(2)">Back</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Job Description -->
+            <div class="wizard-card" id="step-3">
+                <div class="card-header">
+                    <h2>Target Job Description</h2>
+                    <p>What job are you applying for?</p>
+                </div>
+
+                <div class="drop-zone" id="job-drop" onclick="document.getElementById('job_file').click()">
+                    <div class="drop-zone-icon">🎯</div>
+                    <h3>Drag Job Description PDF</h3>
+                    <p>or click to browse files</p>
+                    <input type="file" id="job_file" accept=".pdf" hidden onchange="handleFileSelect('job')">
+                    <div class="file-info" id="job-info" style="display: none;"></div>
+                </div>
+
+                <div style="text-align: center; margin: 1.5rem 0; font-weight: 600;">OR</div>
+
+                <div class="form-group">
+                    <label>Paste job description text</label>
+                    <textarea id="job_text" rows="5" placeholder="Paste the full job description here..."></textarea>
+                </div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-outline" onclick="prevStep(3)">Back</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(3)">Continue</button>
+                </div>
+            </div>
+
+            <!-- STEP 4: Choose Template -->
+            <div class="wizard-card" id="step-4">
+                <div class="card-header">
+                    <h2>Choose your resume style</h2>
+                    <p>Select a template for your generated PDF.</p>
+                </div>
+
+                <div class="template-grid">
+                    <div class="template-card selected" onclick="selectTemplate(1)" id="tpl-1">
+                        <div class="template-preview" style="border-top: 8px solid #333;"></div>
+                        <h3>Modern Minimalist</h3>
+                        <p>Clean lines, high readability. Perfect for tech.</p>
+                    </div>
+                    <div class="template-card" onclick="selectTemplate(2)" id="tpl-2">
+                        <div class="template-preview" style="border-left: 8px solid #6366f1;"></div>
+                        <h3>Professional Standard</h3>
+                        <p>Traditional structure, ATS optimized.</p>
+                    </div>
+                </div>
+                <input type="hidden" id="template_num" value="1">
+
+                <!-- Error alert message container -->
+                <div id="error-alert" style="display: none; color: white; background: #ef4444; padding: 1rem; border-radius: 8px; margin-top: 1rem;"></div>
+
+                <div class="btn-container">
+                    <button type="button" class="btn btn-outline" onclick="prevStep(4)">Back</button>
+                    <button type="submit" class="btn btn-primary" id="generate-btn">Generate My Resume</button>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- RESULTS PAGE (Hidden initially) -->
+        <div class="wizard-card" id="step-results">
+            <div class="results-header">
+                <div class="success-icon">✓</div>
+                <h2>Resume Generated Successfully!</h2>
+                <p>Ready to crush the ATS.</p>
+            </div>
+
+            <div id="warning-banner" class="warning-banner" style="display: none;">
+                <strong>💡 Tip to hit 85+:</strong> Consider adding these skills safely if you have experience with them: <span id="missing-skills-text"></span>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="circular-progress" id="ats-progress" style="--score: 0;">
+                        <span id="ats-score-text">0%</span>
+                    </div>
+                    <div>ATS Score</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="matched-count">0</div>
+                    <div>Keywords Matched</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="missing-count">0</div>
+                    <div>Missing Skills</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Review Content:</label>
+                <div class="resume-preview" id="resume-preview-text"></div>
+            </div>
+
+            <div class="btn-container" style="justify-content: center;">
+                <button type="button" class="btn btn-outline" onclick="location.reload()">Start Over</button>
+                <a href="#" id="download-btn" class="btn btn-primary" style="text-decoration: none; display: inline-block;">Download PDF</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>
