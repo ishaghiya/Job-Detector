@@ -15,29 +15,38 @@ def parse_resume_sections(resume_text):
         "skills": "",
         "experience": "",
         "achievements": "",
-        "education": ""
+        "education": "",
+        "languages": "",
+        "additional": ""
     }
 
     lines = resume_text.split("\n")
     current_section = None
 
     for line in lines:
-        line = line.strip()
-        line_lower = line.lower()
+        line_stripped = line.strip()
+        line_lower = line_stripped.lower()
+
+        if not line_stripped:
+            continue
 
         # Detect section headers
-        if "professional summary" in line_lower or "summary" in line_lower:
+        if "professional summary" in line_lower or line_lower == "summary":
             current_section = "summary"
-        elif "technical skills" in line_lower or "skills" in line_lower:
+        elif "technical skills" in line_lower or line_lower == "skills":
             current_section = "skills"
-        elif "professional experience" in line_lower or "experience" in line_lower:
+        elif "professional experience" in line_lower or line_lower == "experience":
             current_section = "experience"
         elif "key achievements" in line_lower or "achievements" in line_lower:
             current_section = "achievements"
         elif "education" in line_lower:
             current_section = "education"
-        elif current_section and line:
-            sections[current_section] += line + "\n"
+        elif "languages" in line_lower:
+            current_section = "languages"
+        elif "additional" in line_lower or "hobbies" in line_lower or "certifications" in line_lower:
+            current_section = "additional"
+        elif current_section:
+            sections[current_section] += line_stripped + "\n"
 
     return sections
 
@@ -82,6 +91,8 @@ def generate_pdf(
         experience=sections["experience"],
         achievements=sections["achievements"],
         education=sections["education"],
+        languages=sections["languages"],
+        additional=sections["additional"],
         match_score=match_score,
         missing_skills=missing_text
     )

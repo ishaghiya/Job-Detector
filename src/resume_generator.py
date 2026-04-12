@@ -92,40 +92,59 @@ def generate_ats_resume_ai(resume_text, job_text, candidate_name="Candidate"):
     basic_result = generate_ats_resume_basic(resume_text, job_text, candidate_name)
 
     prompt = f"""
-You are an expert resume writer and ATS optimization specialist.
+You are an expert ATS resume writer.
 
-Candidate Name: {candidate_name}
+I will give you:
+1. A candidate's original resume (extract EVERY detail from it)
+2. A job description (use its keywords naturally)
 
-Your task:
-- Rewrite the resume below to be ATS friendly
-- Naturally add keywords from the job description
-- Keep it professional and concise
-- Use EXACTLY this structure:
+YOUR STRICT RULES:
+- Extract and use ALL information from the original resume
+- Do NOT invent or assume anything not in the resume
+- Add job description keywords naturally into existing content
+- Keep all real experience, education, skills, languages, hobbies
+- Make it ATS friendly with clean sections
+- Use action verbs for experience bullets
+- Do NOT add fake achievements or fake numbers
 
-PROFESSIONAL SUMMARY
-(2-3 powerful lines)
+OUTPUT FORMAT (use EXACTLY these headers):
 
 TECHNICAL SKILLS
-(comma separated list of all relevant skills)
+(Each category bold followed by colon: Skill1, Skill2. Example: Programming: Python, SQL)
 
 PROFESSIONAL EXPERIENCE
-(rewrite experience clearly with action verbs)
+(For each job, use this format:
+Company Name  Employment Type (e.g. Full-Time)
+Job Title  Dates (e.g. April 2025 – July 2025)
+- Bullet points...
+)
 
 KEY ACHIEVEMENTS
-(3-4 strong bullet points)
+(Project Name | Tech Stack | Year
+- Bullet points...
+)
 
 EDUCATION
-(keep as is or improve formatting)
+(For each degree:
+Institution Name  City, State
+Degree Name | Score  Dates
+)
+
+LANGUAGES
+(List languages)
+
+ADDITIONAL INFORMATION
+(Certification Name | Issuer & Date)
 
 ---
-Basic Resume:
-{resume_text[:2000]}
+ORIGINAL RESUME:
+{resume_text[:3000]}
 
 ---
-Job Description:
-{job_text[:800]}
+JOB DESCRIPTION:
+{job_text[:1000]}
 
-Write the complete optimized resume now. Only output the resume, nothing else.
+Write the complete resume now. Only output the resume. No extra explanation.
     """
 
     try:
@@ -142,7 +161,7 @@ Write the complete optimized resume now. Only output the resume, nothing else.
                 }
             ],
             temperature=0.7,
-            max_tokens=1500
+            max_tokens=2500
         )
 
         ai_resume = response.choices[0].message.content

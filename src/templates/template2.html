@@ -12,78 +12,95 @@
 
         body {
             font-family: Georgia, serif;
-            font-size: 12px;
-            color: #222;
-            padding: 30px;
+            font-size: 11px;
+            color: #000;
+            background: #fff;
+            padding: 40px;
+            line-height: 1.6;
         }
 
+        /* ---- NAME ---- */
         .name {
-            font-size: 26px;
+            font-size: 20px;
             font-weight: bold;
             text-align: center;
-            letter-spacing: 3px;
             text-transform: uppercase;
-            border-bottom: 1px solid #222;
-            padding-bottom: 8px;
+            letter-spacing: 4px;
             margin-bottom: 5px;
         }
 
+        /* ---- CONTACT ---- */
         .contact {
             text-align: center;
             font-size: 10px;
-            color: #555;
             margin-bottom: 15px;
         }
 
+        /* ---- DIVIDER ---- */
+        .divider {
+            border: none;
+            border-top: 1px solid #000;
+            margin: 6px 0 10px 0;
+        }
+
+        /* ---- SECTION TITLE ---- */
         .section-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            border-bottom: 1px solid #999;
+            letter-spacing: 1.5px;
             margin-top: 14px;
-            margin-bottom: 6px;
-            padding-bottom: 2px;
+            margin-bottom: 4px;
         }
 
+        /* ---- CONTENT ---- */
         .content {
+            font-size: 11px;
             line-height: 1.7;
             text-align: justify;
-        }
-
-        .score {
-            margin-top: 15px;
-            font-size: 11px;
-            color: #555;
-            border-top: 1px solid #ccc;
-            padding-top: 8px;
         }
     </style>
 </head>
 
 <body>
 
+    <!-- NAME -->
     <div class="name">{{ name }}</div>
-    <div class="contact">{{ email }} | {{ phone }} | {{ location }}</div>
 
-    <div class="section-title">Summary</div>
+    <!-- CONTACT -->
+    <div class="contact">
+        {{ email }} &nbsp;|&nbsp; {{ phone }} &nbsp;|&nbsp; {{ location }}
+    </div>
+
+    <hr class="divider">
+
+    <!-- SUMMARY -->
+    <div class="section-title">Professional Summary</div>
     <div class="content">{{ summary }}</div>
 
-    <div class="section-title">Skills</div>
+    <hr class="divider">
+
+    <!-- SKILLS -->
+    <div class="section-title">Technical Skills</div>
     <div class="content">{{ skills }}</div>
 
-    <div class="section-title">Experience</div>
+    <hr class="divider">
+
+    <!-- EXPERIENCE -->
+    <div class="section-title">Professional Experience</div>
     <div class="content">{{ experience }}</div>
 
-    <div class="section-title">Achievements</div>
+    <hr class="divider">
+
+    <!-- ACHIEVEMENTS -->
+    <div class="section-title">Key Achievements</div>
     <div class="content">{{ achievements }}</div>
 
+    <hr class="divider">
+
+    <!-- EDUCATION -->
     <div class="section-title">Education</div>
     <div class="content">{{ education }}</div>
-
-    <div class="score">
-        ATS Match Score: {{ match_score }}% | Missing: {{ missing_skills }}
-    </div>
 
 </body>
 

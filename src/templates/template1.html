@@ -12,114 +12,143 @@
 
         body {
             font-family: Arial, sans-serif;
-            font-size: 12px;
-            color: #333;
-        }
-
-        .header {
-            background-color: #2c3e50;
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 24px;
-            letter-spacing: 2px;
-        }
-
-        .header p {
             font-size: 11px;
-            margin-top: 5px;
-            color: #bdc3c7;
+            color: #000000;
+            background: #ffffff;
+            padding: 40px;
+            line-height: 1.5;
         }
 
-        .container {
-            padding: 20px;
-        }
-
-        .section-title {
-            color: #2c3e50;
-            font-size: 13px;
+        /* ---- NAME ---- */
+        .name {
+            font-size: 22px;
             font-weight: bold;
-            border-bottom: 2px solid #2c3e50;
-            padding-bottom: 3px;
-            margin-top: 15px;
-            margin-bottom: 8px;
+            text-align: center;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
         }
 
-        .skills-box {
-            background-color: #ecf0f1;
-            padding: 8px;
-            border-radius: 4px;
-            line-height: 1.8;
+        /* ---- CONTACT ---- */
+        .contact {
+            text-align: center;
+            font-size: 10px;
+            color: #000;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
         }
 
+        .contact span {
+            margin: 0 8px;
+        }
+
+        /* ---- DIVIDER ---- */
+        .divider {
+            border: none;
+            border-top: 1.5px solid #000;
+            margin: 8px 0;
+        }
+
+        .divider-thin {
+            border: none;
+            border-top: 0.5px solid #ccc;
+            margin: 6px 0;
+        }
+
+        /* ---- SECTION TITLE ---- */
+        .section-title {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 16px;
+            margin-bottom: 6px;
+        }
+
+        /* ---- CONTENT ---- */
         .content {
-            line-height: 1.6;
+            font-size: 11px;
+            color: #000;
+            line-height: 1.7;
             text-align: justify;
         }
 
-        .achievement {
+        /* ---- SKILLS ---- */
+        .skills-content {
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        /* ---- ACHIEVEMENT ITEM ---- */
+        .achievement-item {
             margin: 4px 0;
-            padding-left: 10px;
+            padding-left: 12px;
+            position: relative;
         }
 
-        .score-box {
-            background-color: #2c3e50;
-            color: white;
-            padding: 10px;
-            margin-top: 15px;
-            border-radius: 4px;
-            text-align: center;
-        }
-
-        .score-box h3 {
-            font-size: 13px;
-            margin-bottom: 5px;
+        .achievement-item:before {
+            content: "•";
+            position: absolute;
+            left: 0;
         }
     </style>
 </head>
 
 <body>
 
-    <!-- HEADER -->
-    <div class="header">
-        <h1>{{ name }}</h1>
-        <p>{{ email }} | {{ phone }} | {{ location }}</p>
+    <!-- NAME -->
+    <div class="name">{{ name }}</div>
+
+    <!-- CONTACT -->
+    <div class="contact">
+        <span>{{ email }}</span>
+        <span>|</span>
+        <span>{{ phone }}</span>
+        <span>|</span>
+        <span>{{ location }}</span>
     </div>
 
-    <div class="container">
+    <hr class="divider">
 
-        <!-- SUMMARY -->
-        <div class="section-title">Professional Summary</div>
-        <div class="content">{{ summary }}</div>
+    <!-- PROFESSIONAL SUMMARY -->
+    <div class="section-title">Professional Summary</div>
+    <hr class="divider-thin">
+    <div class="content">{{ summary }}</div>
 
-        <!-- SKILLS -->
-        <div class="section-title">Technical Skills</div>
-        <div class="skills-box">{{ skills }}</div>
+    <!-- TECHNICAL SKILLS -->
+    <div class="section-title">Technical Skills</div>
+    <hr class="divider-thin">
+    <div class="skills-content">{{ skills }}</div>
 
-        <!-- EXPERIENCE -->
-        <div class="section-title">Professional Experience</div>
-        <div class="content">{{ experience }}</div>
+    <!-- PROFESSIONAL EXPERIENCE -->
+    <div class="section-title">Professional Experience</div>
+    <hr class="divider-thin">
+    <div class="content">{{ experience }}</div>
 
-        <!-- ACHIEVEMENTS -->
-        <div class="section-title">Key Achievements</div>
-        <div class="content">{{ achievements }}</div>
+    <!-- KEY ACHIEVEMENTS -->
+    <div class="section-title">Key Achievements</div>
+    <hr class="divider-thin">
+    <div class="content">{{ achievements }}</div>
 
-        <!-- EDUCATION -->
-        <div class="section-title">Education</div>
-        <div class="content">{{ education }}</div>
+    <!-- EDUCATION -->
+    <div class="section-title">Education</div>
+    <hr class="divider-thin">
+    <div class="content">{{ education }}</div>
 
-        <!-- ATS SCORE -->
-        <div class="score-box">
-            <h3>ATS Match Score: {{ match_score }}%</h3>
-            <p>Missing Skills: {{ missing_skills }}</p>
-        </div>
+    <!-- LANGUAGES -->
+    {% if languages %}
+    <div class="section-title">Languages</div>
+    <hr class="divider-thin">
+    <div class="content">{{ languages }}</div>
+    {% endif %}
 
-    </div>
+    <!-- ADDITIONAL INFORMATION -->
+    {% if additional %}
+    <div class="section-title">Additional Information</div>
+    <hr class="divider-thin">
+    <div class="content">{{ additional }}</div>
+    {% endif %}
+
 </body>
 
 </html>

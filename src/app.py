@@ -92,8 +92,8 @@ st.subheader("🎨 Step 4: Choose Resume Template")
 
 template_num = st.radio(
     "Select Template",
-    [1, 2],
-    format_func=lambda x: "🔵 Modern Blue" if x == 1 else "📄 Classic Clean"
+    [1, 2, 3],
+    format_func=lambda x: "🔵 Modern Blue" if x == 1 else ("📄 Classic Clean" if x == 2 else "🎓 ATS Professional (IIM/Consulting)")
 )
 
 st.markdown("---")
