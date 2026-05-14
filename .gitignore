@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+ENV/
+.env
+*.pdf
+node_modules/
+dist/
+.vscode/
+.idea/
+.DS_Store

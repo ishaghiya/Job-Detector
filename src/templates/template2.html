@@ -1,107 +1,81 @@
 <!DOCTYPE html>
 <html>
-
 <head>
     <meta charset="UTF-8">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: Georgia, serif;
-            font-size: 11px;
+            font-family: "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 10.5pt;
             color: #000;
             background: #fff;
-            padding: 40px;
-            line-height: 1.6;
+            padding: 30px;
+            line-height: 1.4;
         }
-
-        /* ---- NAME ---- */
+        .header {
+            text-align: left;
+            margin-bottom: 25px;
+        }
         .name {
-            font-size: 20px;
+            font-size: 26pt;
             font-weight: bold;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            margin-bottom: 5px;
-        }
-
-        /* ---- CONTACT ---- */
-        .contact {
-            text-align: center;
-            font-size: 10px;
-            margin-bottom: 15px;
-        }
-
-        /* ---- DIVIDER ---- */
-        .divider {
-            border: none;
-            border-top: 1px solid #000;
-            margin: 6px 0 10px 0;
-        }
-
-        /* ---- SECTION TITLE ---- */
-        .section-title {
-            font-size: 11px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            margin-top: 14px;
             margin-bottom: 4px;
         }
-
-        /* ---- CONTENT ---- */
+        .contact {
+            font-size: 10pt;
+            color: #333;
+        }
+        .section-title {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
         .content {
-            font-size: 11px;
-            line-height: 1.7;
-            text-align: justify;
+            font-size: 10.5pt;
+            margin-bottom: 12px;
         }
     </style>
 </head>
-
 <body>
-
-    <!-- NAME -->
-    <div class="name">{{ name }}</div>
-
-    <!-- CONTACT -->
-    <div class="contact">
-        {{ email }} &nbsp;|&nbsp; {{ phone }} &nbsp;|&nbsp; {{ location }}
+    <div class="header">
+        <div class="name">{{ name }}</div>
+        <div class="contact">{{ email }} • {{ phone }} • {{ location }}</div>
     </div>
 
-    <hr class="divider">
+    {% if summary %}
+    <div class="section-title">SUMMARY</div>
+    <div class="content">{{ summary | replace('\n', '<br>') }}</div>
+    {% endif %}
 
-    <!-- SUMMARY -->
-    <div class="section-title">Professional Summary</div>
-    <div class="content">{{ summary }}</div>
+    {% if skills %}
+    <div class="section-title">SKILLS</div>
+    <div class="content">{{ skills | replace('\n', '<br>') }}</div>
+    {% endif %}
 
-    <hr class="divider">
+    {% if experience %}
+    <div class="section-title">EXPERIENCE</div>
+    <div class="content">{{ experience | replace('\n', '<br>') }}</div>
+    {% endif %}
 
-    <!-- SKILLS -->
-    <div class="section-title">Technical Skills</div>
-    <div class="content">{{ skills }}</div>
+    {% if achievements %}
+    <div class="section-title">ACHIEVEMENTS</div>
+    <div class="content">{{ achievements | replace('\n', '<br>') }}</div>
+    {% endif %}
 
-    <hr class="divider">
+    {% if education %}
+    <div class="section-title">EDUCATION</div>
+    <div class="content">{{ education | replace('\n', '<br>') }}</div>
+    {% endif %}
 
-    <!-- EXPERIENCE -->
-    <div class="section-title">Professional Experience</div>
-    <div class="content">{{ experience }}</div>
+    {% if languages %}
+    <div class="section-title">LANGUAGES</div>
+    <div class="content">{{ languages | replace('\n', '<br>') }}</div>
+    {% endif %}
 
-    <hr class="divider">
-
-    <!-- ACHIEVEMENTS -->
-    <div class="section-title">Key Achievements</div>
-    <div class="content">{{ achievements }}</div>
-
-    <hr class="divider">
-
-    <!-- EDUCATION -->
-    <div class="section-title">Education</div>
-    <div class="content">{{ education }}</div>
-
+    {% if additional %}
+    <div class="section-title">ADDITIONAL</div>
+    <div class="content">{{ additional | replace('\n', '<br>') }}</div>
+    {% endif %}
 </body>
-
 </html>

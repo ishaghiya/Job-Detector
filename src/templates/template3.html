@@ -1,243 +1,81 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <meta charset="UTF-8">
     <style>
-        /* ============================================================
-           LATEX-STYLE RESET & PAGE SETUP
-        ============================================================ */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        @page {
-            size: A4;
-            /* LaTeX geometry: left=1.2cm, top=1cm, right=1.2cm, bottom=1cm */
-            margin: 1cm 1.2cm;
-        }
-
         body {
-            font-family: "Helvetica", "Arial", sans-serif;
-            font-size: 10.5pt;
-            color: #000000;
-            background: #ffffff;
-            line-height: 1.2;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11pt;
+            color: #000;
+            background: #fff;
+            padding: 40px;
+            line-height: 1.5;
         }
-
-        /* ============================================================
-           TYPOGRAPHY UTILITIES
-        ============================================================ */
-        .bold { font-weight: bold; }
-        .italic { font-style: italic; }
-        .small { font-size: 9pt; }
-        .huge { font-size: 22pt; }
-
-        /* ============================================================
-           HEADER (HEADING)
-        ============================================================ */
         .header {
             text-align: center;
-            margin-bottom: 8pt;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
         }
-
-        .header .name {
+        .name {
             font-size: 22pt;
             font-weight: bold;
-            margin-bottom: 4pt;
+            margin-bottom: 4px;
         }
-
-        .header .contact-info {
-            font-size: 9pt;
-            letter-spacing: 0.3pt;
+        .contact {
+            font-size: 11pt;
         }
-
-        .divider {
-            margin: 0 4pt;
-            color: #555;
-        }
-
-        /* ============================================================
-           SECTION STYLING (\section with titlerule)
-        ============================================================ */
-        .section-header {
-            font-size: 12pt;
+        .section-title {
+            font-size: 13pt;
             font-weight: bold;
-            font-variant: small-caps;
-            text-transform: lowercase; /* small-caps works best on lowercase */
-            margin-top: 8pt;
-            margin-bottom: 2pt;
-            border-bottom: 1pt solid black;
-            padding-bottom: 1pt;
-            display: block;
-            width: 100%;
+            margin-top: 15px;
+            margin-bottom: 5px;
         }
-
-        /* ============================================================
-           SUBHEADING (\resumeSubheading)
-           Uses table for reliable L/R alignment in xhtml2pdf
-        ============================================================ */
-        .subheading-table {
-            width: 98%;
-            margin-bottom: 4pt;
-            margin-top: 2pt;
+        .content {
+            font-size: 11pt;
+            margin-bottom: 10px;
         }
-
-        .subheading-table td {
-            vertical-align: top;
-        }
-
-        .left-col { text-align: left; }
-        .right-col { text-align: right; }
-
-        /* ============================================================
-           LISTS (\resumeItemList)
-        ============================================================ */
-        .item-list {
-            margin-left: 15pt;
-            margin-bottom: 5pt;
-        }
-
-        .item {
-            display: list-item;
-            list-style-type: disc;
-            margin-bottom: 1.5pt;
-            font-size: 10pt;
-            line-height: 1.3;
-        }
-
-        /* ============================================================
-           SKILLS & SPECIFIC BLOCKS
-        ============================================================ */
-        .skills-block {
-            margin-top: 3pt;
-            font-size: 10pt;
-            line-height: 1.4;
-        }
-
-        .project-heading {
-            font-weight: bold;
-            font-size: 10.5pt;
-            margin-bottom: 2pt;
-        }
-
     </style>
 </head>
 <body>
-
-    <!-- HEADING -->
     <div class="header">
-        <div class="name">{{ name | upper }}</div>
-        <div class="contact-info">
-             {{ phone }} <span class="divider">|</span> 
-             {{ email }} <span class="divider">|</span> 
-             LinkedIn <span class="divider">|</span> 
-             GitHub
-        </div>
+        <div class="name">{{ name }}</div>
+        <div class="contact">{{ email }} | {{ phone }} | {{ location }}</div>
     </div>
 
-    <!-- EDUCATION -->
-    {% if education %}
-    <div class="section-header">education</div>
-    {% set edu_entries = education.split('\n\n') %}
-    {% for entry in edu_entries %}
-        {% set lines = entry.strip().split('\n') %}
-        {% if lines|length >= 1 %}
-            <table class="subheading-table">
-                <tr>
-                    <td class="left-col"><span class="bold">{{ lines[0].split('  ')[0] }}</span></td>
-                    <td class="right-col"><span class="small">{{ lines[0].split('  ')[-1] if '  ' in lines[0] else '' }}</span></td>
-                </tr>
-                {% if lines|length >= 2 %}
-                <tr>
-                    <td class="left-col"><span class="italic small">{{ lines[1].split('  ')[0] }}</span></td>
-                    <td class="right-col"><span class="italic small">{{ lines[1].split('  ')[-1] if '  ' in lines[1] else '' }}</span></td>
-                </tr>
-                {% endif %}
-            </table>
-        {% endif %}
-    {% endfor %}
+    {% if summary %}
+    <div class="section-title">Professional Summary</div>
+    <div class="content">{{ summary | replace('\n', '<br>') }}</div>
     {% endif %}
 
-    <!-- EXPERIENCE -->
-    {% if experience %}
-    <div class="section-header">experience</div>
-    {% set exp_entries = experience.split('\n\n') %}
-    {% for entry in exp_entries %}
-        {% set lines = entry.strip().split('\n') %}
-        {% if lines|length >= 1 %}
-            <table class="subheading-table">
-                <tr>
-                    <td class="left-col"><span class="bold">{{ lines[0].split('  ')[0] }}</span></td>
-                    <td class="right-col"><span class="small">{{ lines[0].split('  ')[-1] if '  ' in lines[0] else 'Part-Time' }}</span></td>
-                </tr>
-                {% if lines|length >= 2 %}
-                <tr>
-                    <td class="left-col"><span class="small">{{ lines[1].split('  ')[0] }}</span></td>
-                    <td class="right-col"><span class="italic small">{{ lines[1].split('  ')[-1] if '  ' in lines[1] else '' }}</span></td>
-                </tr>
-                {% endif %}
-            </table>
-            
-            <ul class="item-list">
-                {% for line in lines[2:] %}
-                    {% if line.strip().startswith('-') or line.strip().startswith('–') or line.strip().startswith('•') %}
-                        <li class="item">{{ line.strip()[1:].strip() }}</li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        {% endif %}
-    {% endfor %}
-    {% endif %}
-
-    <!-- PROJECTS -->
-    {% if achievements %}
-    <div class="section-header">projects</div>
-    {% set proj_entries = achievements.split('\n\n') %}
-    {% for entry in proj_entries %}
-        {% set lines = entry.strip().split('\n') %}
-        {% if lines|length >= 1 %}
-            <div class="project-heading">{{ lines[0] }}</div>
-            <ul class="item-list">
-                {% for line in lines[1:] %}
-                    {% if line.strip().startswith('-') or line.strip().startswith('–') or line.strip().startswith('•') %}
-                        <li class="item">{{ line.strip()[1:].strip() }}</li>
-                    {% endif %}
-                {% endfor %}
-            </ul>
-        {% endif %}
-    {% endfor %}
-    {% endif %}
-
-    <!-- TECHNICAL SKILLS -->
     {% if skills %}
-    <div class="section-header">technical skills</div>
-    <div class="skills-block">
-        {% set skill_lines = skills.split('\n') %}
-        {% for line in skill_lines %}
-            {% if ':' in line %}
-                {% set parts = line.split(':', 1) %}
-                <div><span class="bold">{{ parts[0] }}:</span> {{ parts[1] }}</div>
-            {% else %}
-                <div>{{ line }}</div>
-            {% endif %}
-        {% endfor %}
-    </div>
+    <div class="section-title">Core Competencies</div>
+    <div class="content">{{ skills | replace('\n', '<br>') }}</div>
     {% endif %}
 
-    <!-- CERTIFICATIONS -->
+    {% if experience %}
+    <div class="section-title">Professional Experience</div>
+    <div class="content">{{ experience | replace('\n', '<br>') }}</div>
+    {% endif %}
+
+    {% if achievements %}
+    <div class="section-title">Key Achievements</div>
+    <div class="content">{{ achievements | replace('\n', '<br>') }}</div>
+    {% endif %}
+
+    {% if education %}
+    <div class="section-title">Education</div>
+    <div class="content">{{ education | replace('\n', '<br>') }}</div>
+    {% endif %}
+
+    {% if languages %}
+    <div class="section-title">Languages</div>
+    <div class="content">{{ languages | replace('\n', '<br>') }}</div>
+    {% endif %}
+
     {% if additional %}
-    <div class="section-header">certifications</div>
-    {% set cert_lines = additional.split('\n') %}
-    <ul class="item-list">
-        {% for line in cert_lines %}
-            {% if line.strip() %}
-                <li class="item"><span class="bold">{{ line.split('|')[0] if '|' in line else line }}</span> {{ line.split('|')[1] if '|' in line else '' }}</li>
-            {% endif %}
-        {% endfor %}
-    </ul>
+    <div class="section-title">Additional Information</div>
+    <div class="content">{{ additional | replace('\n', '<br>') }}</div>
     {% endif %}
-
 </body>
 </html>
